@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модель последствий аварии на ХОО — Калькулятор</title>
+  <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background-color: #eef1f5;
+  color: #1f2937;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.page-wrapper {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 18px 20px 36px;
+}
+
+/* Шапка */
+.model-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d5dce4;
+}
+
+.header-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5b6b7c;
+  margin-bottom: 4px;
+}
+
+.model-header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.header-desc {
+  margin: 0 0 6px;
+  color: #4b5563;
+  max-width: 940px;
+}
+
+.header-struct {
+  margin: 0;
+  color: #374151;
+  font-size: 12px;
+  max-width: 980px;
+}
+
+.header-stats {
+  display: flex;
+  gap: 18px;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+
+.stat-box {
+  text-align: center;
+  min-width: 78px;
+}
+
+.stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* Вкладки и кнопки управления */
+.toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 16px;
+  border-bottom: 1px solid #d5dce4;
+}
+
+.tabs-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: #111827;
+}
+
+.tab-btn.active {
+  color: #1d4ed8;
+  font-weight: 600;
+  border-bottom-color: #2563eb;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.action-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.action-btn.primary {
+  background: #3b82b6;
+  border-color: #3b82b6;
+  color: #ffffff;
+}
+
+.action-btn.primary:hover {
+  background: #2f6f9e;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Вкладка 1: 3 колонки исходных данных */
+.inputs-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.05fr 1.35fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.input-col {
+  background: #ffffff;
+  border: 1px solid #d5dce4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.col-header {
+  background: #3f88b8;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mini-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.col-subheader {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 600;
+  font-size: 12px;
+  color: #334155;
+}
+
+.col-body {
+  max-height: 740px;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+.indicator-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.indicator-row:last-child {
+  border-bottom: none;
+}
+
+.ind-code {
+  font-weight: 700;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+.ind-name {
+  font-size: 12px;
+  color: #475569;
+}
+
+.num-input {
+  width: 68px;
+  padding: 4px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.num-input.tiny {
+  width: 54px;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+
+.pert-card {
+  padding: 10px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pert-card:last-child {
+  border-bottom: none;
+}
+
+.pert-title {
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.pert-desc {
+  color: #475569;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.pert-formula-preview {
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-size: 12px;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.pert-inputs-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.func-hint {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.func-row {
+  padding: 7px 4px;
+  border-bottom: 1px solid #eef2f6;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.func-row:last-child {
+  border-bottom: none;
+}
+
+.func-label {
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 68px;
+}
+
+/* Общие карточки */
+.section-banner {
+  background: #3f88b8;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 6px 6px 0 0;
+}
+
+.card-box {
+  background: #ffffff;
+  border: 1px solid #d5dce4;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+
+.section-banner + .card-box {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: none;
+}
+
+.section-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.section-title {
+  margin: 2px 0 4px;
+  font-size: 18px;
+  color: #111827;
+}
+
+.section-sub {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* Вкладка 2: Матрица зависимости признаков */
+.matrix-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.matrix-status {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.leg-pos {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.leg-neg {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.leg-zero {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: center;
+}
+
+.matrix-table th,
+.matrix-table td {
+  border: 1px solid #e2e8f0;
+  padding: 6px 8px;
+  min-width: 38px;
+}
+
+.matrix-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.matrix-table td.row-head {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.matrix-table td.cell-pos {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+}
+
+.matrix-table td.cell-neg {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.matrix-table td.cell-zero {
+  background: #ffffff;
+  color: #94a3b8;
+}
+
+/* Вкладка 3: Графики и лепестковые диаграммы */
+.chart-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.block-title {
+  margin: 0 0 2px;
+  font-size: 15px;
+  color: #111827;
+}
+
+.block-sub {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.threshold-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.threshold-control input {
+  width: 72px;
+  padding: 4px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+}
+
+.line-chart-block {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #eef2f6;
+}
+
+.line-chart-label {
+  font-weight: 700;
+  font-size: 12px;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.line-chart-block canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.radars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+
+@media (max-width: 980px) {
+  .radars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .radars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.radar-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+  background: #fafbfc;
+}
+
+.radar-time {
+  font-weight: 700;
+  font-size: 12px;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.radar-card canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.radar-legend {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.radar-status {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+.radar-status.ok {
+  color: #15803d;
+}
+
+.radar-status.warn {
+  color: #b91c1c;
+}
+
+.summary-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #d5dce4;
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+
+.summary-left {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  color: #334155;
+}
+
+.summary-left strong {
+  font-size: 20px;
+  color: #111827;
+}
+
+.summary-right {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Вкладка 4: Уравнения модели */
+.info-model-box {
+  background: #f8fafc;
+}
+
+.info-model-box p {
+  margin: 6px 0 0;
+  color: #475569;
+}
+
+.equations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eq-card {
+  background: #ffffff;
+  border: 1px solid #d5dce4;
+  border-radius: 6px;
+  padding: 14px 18px;
+}
+
+.eq-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.eq-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #111827;
+}
+
+.eq-subtitle {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.eq-deriv-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.eq-deriv-label {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.eq-deriv-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.eq-step {
+  margin-top: 10px;
+}
+
+.eq-step-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #1f2937;
+  margin-bottom: 3px;
+}
+
+.eq-step-line {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  color: #334155;
+  margin: 2px 0;
+  word-break: break-word;
+}
+
+.eq-step-line.result {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.app-footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 11.5px;
+  margin-top: 22px;
+}
+
+
+sub {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: sub;
+}
+
+
+
+
+
+
+
+.curve-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.curve-legend button { background:white; border:1px solid currentColor; border-radius:6px; padding:6px 14px; cursor:pointer; font-weight:600; }
+.curve-legend button[aria-pressed=false] { opacity:.55; text-decoration:line-through; }
+#scenario-note { font-size:14px; color:#475569; }
+
+.line-chart-layout { display:flex; align-items:center; gap:12px; }
+.line-chart-layout canvas { flex:1; min-width:0; width:0; }
+.line-chart-layout .curve-legend { flex:0 0 64px; flex-direction:column; flex-wrap:nowrap; gap:6px; }
+.curve-legend sub { font-size:.75em; }
+
+#radars-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; }
+.radar-card { background:white; }
+.radar-card canvas { width:100%; max-width:420px; height:auto; margin:auto; }
+#individual-limits label { display:inline-block; margin:6px; }
+#individual-limits input { width:75px; }
+
+#calculation-error { color:#b91c1c; background:#fff1f2; padding:12px; border:1px solid #fecdd3; border-radius:6px; }
+#calculation-error[hidden] { display:none; }
+
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Шапка модели -->
+    <header class="model-header">
+      <div class="header-main">
+        <h1>Оценка последствий аварии на химически опасном объекте</h1>
+        <p class="header-struct">
+          <strong>Структура модели:</strong> 15 динамических показателей K<sub>1</sub>–K<sub>15</sub>,
+          4 внешних возмущения R<sub>1</sub>–R<sub>4</sub>, 55 вспомогательных кубических функций
+          f<sub>1</sub>–f<sub>55</sub> и знаковая матрица A размером 15 × 19.
+          Итоговый показатель P — среднее значение 15 показателей. Динамика рассчитывается методом Рунге — Кутты 4-го порядка.
+        </p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-box">
+          <div class="stat-num">15</div>
+          <div class="stat-label">показателей</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4</div>
+          <div class="stat-label">возмущения</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Панель вкладок и действий -->
+    <div class="toolbar-row">
+      <nav class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="tab-inputs">Исходные данные</button>
+        <button class="tab-btn" data-tab="tab-matrix">Зависимость признаков</button>
+        <button class="tab-btn" data-tab="tab-results">Полученный результат</button>
+        <button class="tab-btn" data-tab="tab-equations">Уравнения модели</button>
+      </nav>
+      <div class="toolbar-actions">
+        <button id="btn-random" class="action-btn">Случайные значения</button>
+        <button id="btn-reset" class="action-btn">Сбросить</button>
+        <button id="btn-export-csv" class="action-btn">Экспорт CSV</button>
+      </div>
+    </div>
+
+    <p id="scenario-note" role="status"></p>
+    <p id="calculation-error" role="alert" hidden></p>
+    <!-- ВКЛАДКА 1: Исходные данные -->
+    <section id="tab-inputs" class="tab-panel active">
+      <div class="inputs-grid">
+        <!-- Колонка 1: Исследуемые показатели -->
+        <div class="input-col">
+          <div class="col-header">Исследуемые показатели</div>
+          <div class="col-subheader">
+            <span>Показатель</span>
+            <span>K(0)</span>
+          </div>
+          <div id="indicators-list" class="col-body"></div>
+        </div>
+
+        <!-- Колонка 2: Внешние возмущения -->
+        <div class="input-col">
+          <div class="col-header">Внешние возмущения</div>
+          <div class="col-subheader single">
+            <span>Формула: R<sub>j</sub>(t) = (m + b·t + g·sin(ω·t + φ)) / 100</span>
+          </div>
+          <div id="perturbations-list" class="col-body"></div>
+        </div>
+
+        <!-- Колонка 3: Коэффициенты функций -->
+        <div class="input-col">
+          <div class="col-header">
+            <span>Коэффициенты функций</span>
+            <button id="btn-random-functions" class="mini-btn">Случайные значения</button>
+            <button id="btn-toggle-funcs" class="mini-btn">Свернуть</button>
+          </div>
+          <div id="functions-wrapper" class="col-body">
+            <div class="func-hint">
+              Каждая функция имеет вид:<br />
+              <code>f<sub>i</sub>(u) = a·u³ + b·u² + c·u + d</code><br />
+            </div>
+            <p id="functions-status" role="status"></p>
+            <div id="functions-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: Зависимость признаков -->
+    <section id="tab-matrix" class="tab-panel">
+      <div class="section-banner">Матрица зависимости признаков</div>
+      <div class="card-box">
+        <div class="matrix-meta">
+          <div id="matrix-status" class="matrix-status">Проверка матрицы пройдена · Размер: 15 × 19</div>
+          <div class="matrix-legend">
+            <span class="leg-pos">+1</span> — положительное влияние &nbsp;·&nbsp;
+            <span class="leg-neg">-1</span> — отрицательное влияние &nbsp;·&nbsp;
+            <span class="leg-zero">0</span> — связь отсутствует
+          </div>
+        </div>
+        <div class="matrix-scroll">
+          <table id="sign-matrix-table" class="matrix-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: Полученный результат -->
+    <section id="tab-results" class="tab-panel">
+      <div class="card-box">
+        <h2 class="section-title">Полученный результат</h2>
+      </div>
+
+      <div class="card-box">
+        <label><input type="checkbox" id="auto-scale" checked> Автомасштаб оси Y</label>
+        
+        <div class="line-chart-block">
+          <div class="line-chart-label">K<sub>1</sub>–K<sub>8</sub></div>
+          <canvas id="chart-k1-k8" width="1100" height="520"></canvas>
+        </div>
+
+        <div class="line-chart-block">
+          <div class="line-chart-label">K<sub>9</sub>–K<sub>15</sub></div>
+          <canvas id="chart-k9-k15" width="1100" height="520"></canvas>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="block-title">Лепестковые диаграммы</h3>
+        <div id="radars-grid" class="radars-grid"></div>
+      </div>
+
+    </section>
+
+    <!-- ВКЛАДКА 4: Уравнения модели -->
+    <section id="tab-equations" class="tab-panel">
+      <div class="card-box">
+        <div class="section-kicker">МАТЕМАТИЧЕСКОЕ ОПИСАНИЕ</div>
+        <h2 class="section-title">Уравнения модели</h2>
+        <p class="section-sub">Формулы и подстановка исходных параметров для начального момента времени t = 0</p>
+      </div>
+
+      <div class="card-box info-model-box">
+        <strong>Используемая модель</strong>
+        <p>
+          В каждую функцию f<sub>i</sub>(K<sub>m</sub>) подставляется текущее нормированное значение показателя K<sub>m</sub>(0),
+          внешние возмущения R<sub>1</sub>(0)–R<sub>4</sub>(0) вычисляются по гармонической зависимости при t = 0.
+          Ниже приведена полная пошаговая подстановка для всех 15 дифференциальных уравнений системы.
+        </p>
+      </div>
+
+      <div id="equations-list" class="equations-list"></div>
+    </section>
+  </div>
+
+  <script>
+// ==================== ДАННЫЕ И КОНСТАНТЫ МОДЕЛИ (definitions.py, limits.py, defaults.py) ====================
+
+const INDICATORS = [
+  { id: "K1", index: 0, name: "Время испарения химически опасных веществ в районе аварии с поверхности земли" },
+  { id: "K2", index: 1, name: "Время ликвидации последствий аварии на химически опасном объекте" },
+  { id: "K3", index: 2, name: "Площадь заражения в результате аварии" },
+  { id: "K4", index: 3, name: "Время подхода первичного и/или вторичного облака к населенным пунктам" },
+  { id: "K5", index: 4, name: "Потери от первичного облака" },
+  { id: "K6", index: 5, name: "Потери от вторичного облака" },
+  { id: "K7", index: 6, name: "Количество получивших амбулаторную помощь, чел." },
+  { id: "K8", index: 7, name: "Количество размещенных в стационаре и реанимации, чел." },
+  { id: "K9", index: 8, name: "Количество пораженной техники" },
+  { id: "K10", index: 9, name: "Количество объемов и растворов для обеззараживания местности" },
+  { id: "K11", index: 10, name: "Количество сил и средств, необходимых для проведения аварийно-спасательных работ" },
+  { id: "K12", index: 11, name: "Эффективность системы оповещения, %." },
+  { id: "K13", index: 12, name: "Количество людей в зоне поражения" },
+  { id: "K14", index: 13, name: "Количество спасателей в зоне поражения" },
+  { id: "K15", index: 14, name: "Развитость системы МЧС" }
+];
+
+const PERTURBATIONS = [
+  { id: "R1", index: 0, name: "Уровень финансирования системы МЧС города" },
+  { id: "R2", index: 1, name: "Степень экономического развития города" },
+  { id: "R3", index: 2, name: "Наличие прибыли у предприятия" },
+  { id: "R4", index: 3, name: "Доля современного оборудования на предприятии" }
+];
+
+const FUNCTION_SPECS = [
+  [1, 1, 10], [2, 1, 11], [3, 1, 14],
+  [4, 2, 3], [5, 2, 7], [6, 2, 8], [7, 2, 9], [8, 2, 13],
+  [9, 2, 10], [10, 2, 11], [11, 2, 14], [12, 2, 15],
+  [13, 3, 1], [14, 3, 15],
+  [15, 4, 1],
+  [16, 5, 1],
+  [17, 6, 4], [18, 6, 11], [19, 6, 12], [20, 6, 14],
+  [21, 7, 5], [22, 7, 6], [23, 7, 13], [24, 7, 15],
+  [25, 8, 5], [26, 8, 6], [27, 8, 11], [28, 8, 13], [29, 8, 14], [30, 8, 15],
+  [31, 9, 3], [32, 9, 13], [33, 9, 10], [34, 9, 11], [35, 9, 14],
+  [36, 10, 3], [37, 10, 9], [38, 10, 15],
+  [39, 11, 3], [40, 11, 13], [41, 11, 14], [42, 11, 15],
+  [43, 12, 11], [44, 12, 13], [45, 12, 14], [46, 12, 15],
+  [47, 13, 2], [48, 13, 3],
+  [49, 14, 11], [50, 14, 12], [51, 14, 13],
+  [52, 15, 2], [53, 15, 3], [54, 15, 13], [55, 15, 14]
+];
+
+const EQUATION_STRUCTURES = [
+  {
+    eq_idx: 1,
+    formula_str: "dK<sub>1</sub>(t)/dt = -(f<sub>1</sub>(K<sub>10</sub>(t)) · f<sub>2</sub>(K<sub>11</sub>(t)) · f<sub>3</sub>(K<sub>14</sub>(t)))",
+    pos_terms: [],
+    neg_terms: [
+      { funcs: [[1, 10], [2, 11], [3, 14]], r_mult: [], r_only: null }
+    ]
+  },
+  {
+    eq_idx: 2,
+    formula_str: "dK<sub>2</sub>(t)/dt = f<sub>4</sub>(K<sub>3</sub>(t))·f<sub>5</sub>(K<sub>7</sub>(t))·f<sub>6</sub>(K<sub>8</sub>(t))·f<sub>7</sub>(K<sub>9</sub>(t))·f<sub>8</sub>(K<sub>13</sub>(t)) - (f<sub>9</sub>(K<sub>10</sub>(t))·f<sub>10</sub>(K<sub>11</sub>(t))·f<sub>11</sub>(K<sub>14</sub>(t))·f<sub>12</sub>(K<sub>15</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t) + R<sub>4</sub>(t))",
+    pos_terms: [
+      { funcs: [[4, 3], [5, 7], [6, 8], [7, 9], [8, 13]], r_mult: [], r_only: null }
+    ],
+    neg_terms: [
+      { funcs: [[9, 10], [10, 11], [11, 14], [12, 15]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 },
+      { funcs: [], r_mult: [], r_only: 4 }
+    ]
+  },
+  {
+    eq_idx: 3,
+    formula_str: "dK<sub>3</sub>(t)/dt = f<sub>13</sub>(K<sub>1</sub>(t)) - (f<sub>14</sub>(K<sub>15</sub>(t)) × R<sub>1</sub>(t) + R<sub>3</sub>(t) + R<sub>4</sub>(t))",
+    pos_terms: [
+      { funcs: [[13, 1]], r_mult: [], r_only: null }
+    ],
+    neg_terms: [
+      { funcs: [[14, 15]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 3 },
+      { funcs: [], r_mult: [], r_only: 4 }
+    ]
+  },
+  {
+    eq_idx: 4,
+    formula_str: "dK<sub>4</sub>(t)/dt = f<sub>15</sub>(K<sub>1</sub>(t))",
+    pos_terms: [
+      { funcs: [[15, 1]], r_mult: [], r_only: null }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 5,
+    formula_str: "dK<sub>5</sub>(t)/dt = f<sub>16</sub>(K<sub>1</sub>(t)) × R<sub>2</sub>(t) - (R<sub>1</sub>(t))",
+    pos_terms: [
+      { funcs: [[16, 1]], r_mult: [2], r_only: null }
+    ],
+    neg_terms: [
+      { funcs: [], r_mult: [], r_only: 1 }
+    ]
+  },
+  {
+    eq_idx: 6,
+    formula_str: "dK<sub>6</sub>(t)/dt = R<sub>2</sub>(t) - (f<sub>17</sub>(K<sub>4</sub>(t))·f<sub>18</sub>(K<sub>11</sub>(t))·f<sub>19</sub>(K<sub>12</sub>(t))·f<sub>20</sub>(K<sub>14</sub>(t)) × R<sub>1</sub>(t))",
+    pos_terms: [
+      { funcs: [], r_mult: [], r_only: 2 }
+    ],
+    neg_terms: [
+      { funcs: [[17, 4], [18, 11], [19, 12], [20, 14]], r_mult: [1], r_only: null }
+    ]
+  },
+  {
+    eq_idx: 7,
+    formula_str: "dK<sub>7</sub>(t)/dt = f<sub>21</sub>(K<sub>5</sub>(t))·f<sub>22</sub>(K<sub>6</sub>(t))·f<sub>23</sub>(K<sub>13</sub>(t))·f<sub>24</sub>(K<sub>15</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t)",
+    pos_terms: [
+      { funcs: [[21, 5], [22, 6], [23, 13], [24, 15]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 8,
+    formula_str: "dK<sub>8</sub>(t)/dt = f<sub>25</sub>(K<sub>5</sub>(t))·f<sub>26</sub>(K<sub>6</sub>(t))·f<sub>27</sub>(K<sub>11</sub>(t))·f<sub>28</sub>(K<sub>13</sub>(t))·f<sub>29</sub>(K<sub>14</sub>(t))·f<sub>30</sub>(K<sub>15</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t)",
+    pos_terms: [
+      { funcs: [[25, 5], [26, 6], [27, 11], [28, 13], [29, 14], [30, 15]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 9,
+    formula_str: "dK<sub>9</sub>(t)/dt = f<sub>31</sub>(K<sub>3</sub>(t))·f<sub>32</sub>(K<sub>13</sub>(t)) × R<sub>2</sub>(t) - (f<sub>33</sub>(K<sub>10</sub>(t))·f<sub>34</sub>(K<sub>11</sub>(t))·f<sub>35</sub>(K<sub>14</sub>(t)) × R<sub>1</sub>(t))",
+    pos_terms: [
+      { funcs: [[31, 3], [32, 13]], r_mult: [2], r_only: null }
+    ],
+    neg_terms: [
+      { funcs: [[33, 10], [34, 11], [35, 14]], r_mult: [1], r_only: null }
+    ]
+  },
+  {
+    eq_idx: 10,
+    formula_str: "dK<sub>10</sub>(t)/dt = f<sub>36</sub>(K<sub>3</sub>(t))·f<sub>37</sub>(K<sub>9</sub>(t))·f<sub>38</sub>(K<sub>15</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t) + R<sub>4</sub>(t)",
+    pos_terms: [
+      { funcs: [[36, 3], [37, 9], [38, 15]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 },
+      { funcs: [], r_mult: [], r_only: 4 }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 11,
+    formula_str: "dK<sub>11</sub>(t)/dt = f<sub>39</sub>(K<sub>3</sub>(t))·f<sub>40</sub>(K<sub>13</sub>(t))·f<sub>41</sub>(K<sub>14</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t) - (f<sub>42</sub>(K<sub>15</sub>(t)) × R<sub>4</sub>(t))",
+    pos_terms: [
+      { funcs: [[39, 3], [40, 13], [41, 14]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 }
+    ],
+    neg_terms: [
+      { funcs: [[42, 15]], r_mult: [4], r_only: null }
+    ]
+  },
+  {
+    eq_idx: 12,
+    formula_str: "dK<sub>12</sub>(t)/dt = f<sub>43</sub>(K<sub>11</sub>(t))·f<sub>44</sub>(K<sub>13</sub>(t))·f<sub>45</sub>(K<sub>14</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t) + R<sub>3</sub>(t) - (f<sub>46</sub>(K<sub>15</sub>(t)))",
+    pos_terms: [
+      { funcs: [[43, 11], [44, 13], [45, 14]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 },
+      { funcs: [], r_mult: [], r_only: 3 }
+    ],
+    neg_terms: [
+      { funcs: [[46, 15]], r_mult: [], r_only: null }
+    ]
+  },
+  {
+    eq_idx: 13,
+    formula_str: "dK<sub>13</sub>(t)/dt = f<sub>47</sub>(K<sub>2</sub>(t))·f<sub>48</sub>(K<sub>3</sub>(t)) × R<sub>2</sub>(t)",
+    pos_terms: [
+      { funcs: [[47, 2], [48, 3]], r_mult: [2], r_only: null }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 14,
+    formula_str: "dK<sub>14</sub>(t)/dt = f<sub>49</sub>(K<sub>11</sub>(t))·f<sub>50</sub>(K<sub>12</sub>(t))·f<sub>51</sub>(K<sub>13</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t)",
+    pos_terms: [
+      { funcs: [[49, 11], [50, 12], [51, 13]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 }
+    ],
+    neg_terms: []
+  },
+  {
+    eq_idx: 15,
+    formula_str: "dK<sub>15</sub>(t)/dt = f<sub>52</sub>(K<sub>2</sub>(t))·f<sub>53</sub>(K<sub>3</sub>(t))·f<sub>54</sub>(K<sub>13</sub>(t))·f<sub>55</sub>(K<sub>14</sub>(t)) × R<sub>1</sub>(t) + R<sub>2</sub>(t)",
+    pos_terms: [
+      { funcs: [[52, 2], [53, 3], [54, 13], [55, 14]], r_mult: [1], r_only: null },
+      { funcs: [], r_mult: [], r_only: 2 }
+    ],
+    neg_terms: []
+  }
+];
+
+// Постоянные условные пределы учебного примера K1–K15.
+const INDICATOR_LIMITS = Object.freeze([
+  0.827, 0.932, 0.733, 0.621, 0.717,
+  0.743, 0.846, 0.828, 0.559, 0.871,
+  0.960, 0.815, 0.640, 0.840, 0.897
+]);
+const LIMIT_MARGIN = 0.015;
+
+const DEFAULT_K0 = [
+  0.76,  // K1
+  0.62,  // K2
+  0.48,  // K3
+  0.34,  // K4
+  0.46,  // K5
+  0.40,  // K6
+  0.26,  // K7
+  0.22,  // K8
+  0.32,  // K9
+  0.44,  // K10
+  0.56,  // K11
+  0.68,  // K12
+  0.38,  // K13
+  0.50,  // K14
+  0.60   // K15
+];
+
+const DEFAULT_PERTURBATIONS = [
+  { id: "R1", m: 7.60, b: 1.00, g: 1.50, w: 1.20, phi: 0.25 },
+  { id: "R2", m: 8.80, b: 0.90, g: 1.40, w: 1.00, phi: 0.40 },
+  { id: "R3", m: 6.20, b: 0.80, g: 1.20, w: 1.40, phi: 0.15 },
+  { id: "R4", m: 7.00, b: 0.95, g: 1.35, w: 1.10, phi: 0.30 }
+];
+
+const NONLINEAR_DEFAULT_FUNCTIONS = [
+  {
+    "id": "f1",
+    "index": 1,
+    "eq_idx": 1,
+    "k_arg": 10,
+    "a": 0.130154,
+    "b": 0.096368,
+    "c": 0.825248,
+    "d": 0.737388
+  },
+  {
+    "id": "f2",
+    "index": 2,
+    "eq_idx": 1,
+    "k_arg": 11,
+    "a": 0.187853,
+    "b": 0.11625,
+    "c": 0.57403,
+    "d": 0.686338
+  },
+  {
+    "id": "f3",
+    "index": 3,
+    "eq_idx": 1,
+    "k_arg": 14,
+    "a": 0.2115,
+    "b": 0.097003,
+    "c": 0.60163,
+    "d": 0.449401
+  },
+  {
+    "id": "f4",
+    "index": 4,
+    "eq_idx": 2,
+    "k_arg": 3,
+    "a": 0.22856,
+    "b": 0.069079,
+    "c": 0.793503,
+    "d": -0.69483
+  },
+  {
+    "id": "f5",
+    "index": 5,
+    "eq_idx": 2,
+    "k_arg": 7,
+    "a": 0.338307,
+    "b": 0.113004,
+    "c": 0.461529,
+    "d": 0.964938
+  },
+  {
+    "id": "f6",
+    "index": 6,
+    "eq_idx": 2,
+    "k_arg": 8,
+    "a": 0.318246,
+    "b": 0.050007,
+    "c": 0.88948,
+    "d": 0.856528
+  },
+  {
+    "id": "f7",
+    "index": 7,
+    "eq_idx": 2,
+    "k_arg": 9,
+    "a": 0.331448,
+    "b": 0.135014,
+    "c": 0.741761,
+    "d": 0.752718
+  },
+  {
+    "id": "f8",
+    "index": 8,
+    "eq_idx": 2,
+    "k_arg": 13,
+    "a": 0.183386,
+    "b": 0.053066,
+    "c": 0.714201,
+    "d": 0.797288
+  },
+  {
+    "id": "f9",
+    "index": 9,
+    "eq_idx": 2,
+    "k_arg": 10,
+    "a": 0.126372,
+    "b": 0.153937,
+    "c": 0.59656,
+    "d": 0.838334
+  },
+  {
+    "id": "f10",
+    "index": 10,
+    "eq_idx": 2,
+    "k_arg": 11,
+    "a": 0.274343,
+    "b": 0.139797,
+    "c": 0.768023,
+    "d": 0.406854
+  },
+  {
+    "id": "f11",
+    "index": 11,
+    "eq_idx": 2,
+    "k_arg": 14,
+    "a": 0.215767,
+    "b": 0.14354,
+    "c": 0.436916,
+    "d": 0.793372
+  },
+  {
+    "id": "f12",
+    "index": 12,
+    "eq_idx": 2,
+    "k_arg": 15,
+    "a": 0.113734,
+    "b": 0.175676,
+    "c": 0.375784,
+    "d": 0.533419
+  },
+  {
+    "id": "f13",
+    "index": 13,
+    "eq_idx": 3,
+    "k_arg": 1,
+    "a": 0.34992,
+    "b": 0.149052,
+    "c": 0.472738,
+    "d": 0.676471
+  },
+  {
+    "id": "f14",
+    "index": 14,
+    "eq_idx": 3,
+    "k_arg": 15,
+    "a": 0.176726,
+    "b": 0.157746,
+    "c": 0.491748,
+    "d": 0.522457
+  },
+  {
+    "id": "f15",
+    "index": 15,
+    "eq_idx": 4,
+    "k_arg": 1,
+    "a": 0.127578,
+    "b": 0.135106,
+    "c": 0.404141,
+    "d": -0.417714
+  },
+  {
+    "id": "f16",
+    "index": 16,
+    "eq_idx": 5,
+    "k_arg": 1,
+    "a": 0.203056,
+    "b": 0.157466,
+    "c": 0.436557,
+    "d": 1.379064
+  },
+  {
+    "id": "f17",
+    "index": 17,
+    "eq_idx": 6,
+    "k_arg": 4,
+    "a": 0.1226,
+    "b": 0.182419,
+    "c": 0.37299,
+    "d": 3.58461
+  },
+  {
+    "id": "f18",
+    "index": 18,
+    "eq_idx": 6,
+    "k_arg": 11,
+    "a": 0.131841,
+    "b": 0.175612,
+    "c": 0.473368,
+    "d": 0.498609
+  },
+  {
+    "id": "f19",
+    "index": 19,
+    "eq_idx": 6,
+    "k_arg": 12,
+    "a": 0.274006,
+    "b": 0.171983,
+    "c": 0.67326,
+    "d": 0.364688
+  },
+  {
+    "id": "f20",
+    "index": 20,
+    "eq_idx": 6,
+    "k_arg": 14,
+    "a": 0.270724,
+    "b": 0.187422,
+    "c": 0.478416,
+    "d": 0.505617
+  },
+  {
+    "id": "f21",
+    "index": 21,
+    "eq_idx": 7,
+    "k_arg": 5,
+    "a": 0.339378,
+    "b": 0.152487,
+    "c": 0.721445,
+    "d": -1.339106
+  },
+  {
+    "id": "f22",
+    "index": 22,
+    "eq_idx": 7,
+    "k_arg": 6,
+    "a": 0.147006,
+    "b": 0.148512,
+    "c": 0.594353,
+    "d": 0.823043
+  },
+  {
+    "id": "f23",
+    "index": 23,
+    "eq_idx": 7,
+    "k_arg": 13,
+    "a": 0.263062,
+    "b": 0.135204,
+    "c": 0.830013,
+    "d": 0.669984
+  },
+  {
+    "id": "f24",
+    "index": 24,
+    "eq_idx": 7,
+    "k_arg": 15,
+    "a": 0.227188,
+    "b": 0.162445,
+    "c": 0.452315,
+    "d": 0.58895
+  },
+  {
+    "id": "f25",
+    "index": 25,
+    "eq_idx": 8,
+    "k_arg": 5,
+    "a": 0.205889,
+    "b": 0.136568,
+    "c": 0.794212,
+    "d": -2.659656
+  },
+  {
+    "id": "f26",
+    "index": 26,
+    "eq_idx": 8,
+    "k_arg": 6,
+    "a": 0.301305,
+    "b": 0.151909,
+    "c": 0.831983,
+    "d": 0.645296
+  },
+  {
+    "id": "f27",
+    "index": 27,
+    "eq_idx": 8,
+    "k_arg": 11,
+    "a": 0.196337,
+    "b": 0.139285,
+    "c": 0.37192,
+    "d": 0.560123
+  },
+  {
+    "id": "f28",
+    "index": 28,
+    "eq_idx": 8,
+    "k_arg": 13,
+    "a": 0.249653,
+    "b": 0.075716,
+    "c": 0.360456,
+    "d": 0.712248
+  },
+  {
+    "id": "f29",
+    "index": 29,
+    "eq_idx": 8,
+    "k_arg": 14,
+    "a": 0.296515,
+    "b": 0.196838,
+    "c": 0.393745,
+    "d": 0.526728
+  },
+  {
+    "id": "f30",
+    "index": 30,
+    "eq_idx": 8,
+    "k_arg": 15,
+    "a": 0.146513,
+    "b": 0.14296,
+    "c": 0.348922,
+    "d": 0.57078
+  },
+  {
+    "id": "f31",
+    "index": 31,
+    "eq_idx": 9,
+    "k_arg": 3,
+    "a": 0.318075,
+    "b": 0.16388,
+    "c": 0.308623,
+    "d": 2.104533
+  },
+  {
+    "id": "f32",
+    "index": 32,
+    "eq_idx": 9,
+    "k_arg": 13,
+    "a": 0.129114,
+    "b": 0.107149,
+    "c": 0.703663,
+    "d": 0.788635
+  },
+  {
+    "id": "f33",
+    "index": 33,
+    "eq_idx": 9,
+    "k_arg": 10,
+    "a": 0.334605,
+    "b": 0.092725,
+    "c": 0.496015,
+    "d": 0.952407
+  },
+  {
+    "id": "f34",
+    "index": 34,
+    "eq_idx": 9,
+    "k_arg": 11,
+    "a": 0.167807,
+    "b": 0.103412,
+    "c": 0.414007,
+    "d": 0.561075
+  },
+  {
+    "id": "f35",
+    "index": 35,
+    "eq_idx": 9,
+    "k_arg": 14,
+    "a": 0.308441,
+    "b": 0.173202,
+    "c": 0.623757,
+    "d": 0.661473
+  },
+  {
+    "id": "f36",
+    "index": 36,
+    "eq_idx": 10,
+    "k_arg": 3,
+    "a": 0.211321,
+    "b": 0.15897,
+    "c": 0.562927,
+    "d": -2.761708
+  },
+  {
+    "id": "f37",
+    "index": 37,
+    "eq_idx": 10,
+    "k_arg": 9,
+    "a": 0.272323,
+    "b": 0.163139,
+    "c": 0.659061,
+    "d": 0.700545
+  },
+  {
+    "id": "f38",
+    "index": 38,
+    "eq_idx": 10,
+    "k_arg": 15,
+    "a": 0.110679,
+    "b": 0.153995,
+    "c": 0.587339,
+    "d": 0.489643
+  },
+  {
+    "id": "f39",
+    "index": 39,
+    "eq_idx": 11,
+    "k_arg": 3,
+    "a": 0.332061,
+    "b": 0.078431,
+    "c": 0.85844,
+    "d": -2.387313
+  },
+  {
+    "id": "f40",
+    "index": 40,
+    "eq_idx": 11,
+    "k_arg": 13,
+    "a": 0.194482,
+    "b": 0.186369,
+    "c": 0.844953,
+    "d": 0.638165
+  },
+  {
+    "id": "f41",
+    "index": 41,
+    "eq_idx": 11,
+    "k_arg": 14,
+    "a": 0.188597,
+    "b": 0.148252,
+    "c": 0.326863,
+    "d": 0.703412
+  },
+  {
+    "id": "f42",
+    "index": 42,
+    "eq_idx": 11,
+    "k_arg": 15,
+    "a": 0.262171,
+    "b": 0.182436,
+    "c": 0.599005,
+    "d": 0.503189
+  },
+  {
+    "id": "f43",
+    "index": 43,
+    "eq_idx": 12,
+    "k_arg": 11,
+    "a": 0.308644,
+    "b": 0.141104,
+    "c": 0.334279,
+    "d": -0.717892
+  },
+  {
+    "id": "f44",
+    "index": 44,
+    "eq_idx": 12,
+    "k_arg": 13,
+    "a": 0.151667,
+    "b": 0.082287,
+    "c": 0.423947,
+    "d": 0.715162
+  },
+  {
+    "id": "f45",
+    "index": 45,
+    "eq_idx": 12,
+    "k_arg": 14,
+    "a": 0.101156,
+    "b": 0.196061,
+    "c": 0.720379,
+    "d": 0.625057
+  },
+  {
+    "id": "f46",
+    "index": 46,
+    "eq_idx": 12,
+    "k_arg": 15,
+    "a": 0.272128,
+    "b": 0.180216,
+    "c": 0.451013,
+    "d": 0.421746
+  },
+  {
+    "id": "f47",
+    "index": 47,
+    "eq_idx": 13,
+    "k_arg": 2,
+    "a": 0.209228,
+    "b": 0.196633,
+    "c": 0.537113,
+    "d": 1.789447
+  },
+  {
+    "id": "f48",
+    "index": 48,
+    "eq_idx": 13,
+    "k_arg": 3,
+    "a": 0.233089,
+    "b": 0.137055,
+    "c": 0.508344,
+    "d": 0.67825
+  },
+  {
+    "id": "f49",
+    "index": 49,
+    "eq_idx": 14,
+    "k_arg": 11,
+    "a": 0.336129,
+    "b": 0.051452,
+    "c": 0.752056,
+    "d": -2.263079
+  },
+  {
+    "id": "f50",
+    "index": 50,
+    "eq_idx": 14,
+    "k_arg": 12,
+    "a": 0.131838,
+    "b": 0.086538,
+    "c": 0.712277,
+    "d": 0.270086
+  },
+  {
+    "id": "f51",
+    "index": 51,
+    "eq_idx": 14,
+    "k_arg": 13,
+    "a": 0.340527,
+    "b": 0.099245,
+    "c": 0.617683,
+    "d": 0.765289
+  },
+  {
+    "id": "f52",
+    "index": 52,
+    "eq_idx": 15,
+    "k_arg": 2,
+    "a": 0.166915,
+    "b": 0.110091,
+    "c": 0.428005,
+    "d": -2.169516
+  },
+  {
+    "id": "f53",
+    "index": 53,
+    "eq_idx": 15,
+    "k_arg": 3,
+    "a": 0.203275,
+    "b": 0.176904,
+    "c": 0.485462,
+    "d": 0.633168
+  },
+  {
+    "id": "f54",
+    "index": 54,
+    "eq_idx": 15,
+    "k_arg": 13,
+    "a": 0.224617,
+    "b": 0.176498,
+    "c": 0.755699,
+    "d": 0.530365
+  },
+  {
+    "id": "f55",
+    "index": 55,
+    "eq_idx": 15,
+    "k_arg": 14,
+    "a": 0.215186,
+    "b": 0.196176,
+    "c": 0.388728,
+    "d": 0.801545
+  }
+];
+
+function roundN(val, decimals) {
+  const factor = Math.pow(10, decimals);
+  return Math.round(val * factor) / factor;
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function generateDefaultFunctions() {
+  const funcs = [];
+  for (const [f_idx, eq_idx, k_arg] of FUNCTION_SPECS) {
+    let a = roundN(0.06 + ((f_idx * 7) % 13) * 0.006, 3);
+    let b = roundN(-0.03 + ((f_idx * 11) % 15) * 0.007, 3);
+    let c = roundN(0.10 + ((f_idx * 5) % 11) * 0.010, 3);
+    let d = roundN(0.32 + ((f_idx * 3) % 17) * 0.009, 3);
+
+    if (eq_idx === 4 || eq_idx === 13 || eq_idx === 15) {
+      a = roundN(a * 0.60, 3);
+      b = roundN(b * 0.60, 3);
+      c = roundN(c * 0.60, 3);
+      d = roundN(0.21 + ((f_idx * 3) % 11) * 0.008, 3);
+    }
+
+    funcs.push({
+      id: `f${f_idx}`,
+      index: f_idx,
+      eq_idx: eq_idx,
+      k_arg: k_arg,
+      a: a,
+      b: b,
+      c: c,
+      d: d
+    });
+  }
+  return funcs;
+}
+
+function getDefaultPayload() {
+  return {
+    indicators: INDICATORS.map((ind) => ({
+      id: ind.id,
+      index: ind.index,
+      name: ind.name,
+      value: DEFAULT_K0[ind.index]
+    })),
+    perturbations: [0, 1, 2, 3].map((i) => ({
+      id: PERTURBATIONS[i].id,
+      index: i,
+      name: PERTURBATIONS[i].name,
+      ...DEFAULT_PERTURBATIONS[i]
+    })),
+    functions: generateDefaultFunctions(),
+    threshold: 0.70,
+    steps: 100,
+    clamp: true
+  };
+}
+
+function getDemoPayload() {
+  const p = getDefaultPayload();
+  p.indicators[1].value = 0.88;
+  p.indicators[9].value = 0.13;
+  p.perturbations.forEach((r, i) => {
+    r.m = 22;
+    r.g = 21;
+    r.w = 6 + i * 0.5;
+    r.phi = i * 1.5;
+  });
+  for (const f of p.functions) {
+    if ([1, 3, 4, 5, 9, 12, 13].includes(f.eq_idx)) {
+      f.c = roundN(f.c + 1, 3);
+      f.d = roundN(f.d - p.indicators[f.k_arg - 1].value, 3);
+    }
+  }
+  for (const f of p.functions) {
+    if (f.index === 31 || f.index === 32) {
+      for (const key of ["a", "b", "c", "d"]) {
+        f[key] = roundN(f[key] * 2.5, 5);
+      }
+    }
+    if (f.index === 47 || f.index === 48) {
+      f.a = 0.15;
+      f.b = 0.1;
+      f.c = 0.6;
+      f.d = 0.9;
+    }
+  }
+  return p;
+}
+
+function getNonlinearPayload() {
+  const payload = getDemoPayload();
+  payload.functions = deepClone(NONLINEAR_DEFAULT_FUNCTIONS);
+  return payload;
+}
+
+function buildSignMatrix() {
+  const col_labels = [];
+  for (let i = 1; i <= 15; i++) col_labels.push(`K<sub>${i}</sub>`);
+  for (let j = 1; j <= 4; j++) col_labels.push(`R<sub>${j}</sub>`);
+
+  const row_labels = [];
+  for (let i = 1; i <= 15; i++) row_labels.push(`K<sub>${i}</sub>`);
+
+  const matrix = Array.from({ length: 15 }, () => Array(19).fill(0));
+  let consistent = true;
+
+  for (const eq of EQUATION_STRUCTURES) {
+    const r_idx = eq.eq_idx - 1;
+    for (const term of eq.pos_terms) {
+      for (const [, k_id] of term.funcs) {
+        const c_idx = k_id - 1;
+        if (matrix[r_idx][c_idx] === -1) consistent = false;
+        matrix[r_idx][c_idx] = 1;
+      }
+      for (const r_id of term.r_mult) {
+        const c_idx = 15 + (r_id - 1);
+        if (matrix[r_idx][c_idx] === -1) consistent = false;
+        matrix[r_idx][c_idx] = 1;
+      }
+      if (term.r_only !== null) {
+        const c_idx = 15 + (term.r_only - 1);
+        if (matrix[r_idx][c_idx] === -1) consistent = false;
+        matrix[r_idx][c_idx] = 1;
+      }
+    }
+
+    for (const term of eq.neg_terms) {
+      for (const [, k_id] of term.funcs) {
+        const c_idx = k_id - 1;
+        if (matrix[r_idx][c_idx] === 1) consistent = false;
+        matrix[r_idx][c_idx] = -1;
+      }
+      for (const r_id of term.r_mult) {
+        const c_idx = 15 + (r_id - 1);
+        if (matrix[r_idx][c_idx] === 1) consistent = false;
+        matrix[r_idx][c_idx] = -1;
+      }
+      if (term.r_only !== null) {
+        const c_idx = 15 + (term.r_only - 1);
+        if (matrix[r_idx][c_idx] === 1) consistent = false;
+        matrix[r_idx][c_idx] = -1;
+      }
+    }
+  }
+
+  return {
+    rows: 15,
+    cols: 19,
+    row_labels: row_labels,
+    col_labels: col_labels,
+    matrix: matrix,
+    valid: consistent && matrix.length === 15 && matrix[0].length === 19
+  };
+}
+
+// ==================== ЧИСЛЕННЫЙ РЕШАТЕЛЬ RK4 (solver.py) ====================
+
+function evalCubic(coeffs, u) {
+  return (
+    coeffs.a * (u * u * u) +
+    coeffs.b * (u * u) +
+    coeffs.c * u +
+    coeffs.d
+  );
+}
+
+function evalPerturbation(p, t) {
+  return (p.m + p.b * t + p.g * Math.sin(p.w * t + p.phi)) / 100.0;
+}
+
+function evaluateRhs(t, kVec, funcMap, pertList) {
+  const rVals = {};
+  for (let j = 0; j < 4; j++) {
+    rVals[j + 1] = evalPerturbation(pertList[j], t);
+  }
+  const fVals = {};
+  for (const [fId, c] of Object.entries(funcMap)) {
+    fVals[fId] = evalCubic(c, kVec[c.k_arg - 1]);
+  }
+
+  const dk = new Array(15).fill(0.0);
+  for (const eq of EQUATION_STRUCTURES) {
+    const idx = eq.eq_idx - 1;
+
+    let posSum = 0.0;
+    for (const term of eq.pos_terms) {
+      if (term.r_only !== null) {
+        posSum += rVals[term.r_only];
+      } else {
+        let prod = 1.0;
+        for (const [fId] of term.funcs) {
+          prod *= fVals[fId];
+        }
+        for (const rId of term.r_mult) {
+          prod *= rVals[rId];
+        }
+        posSum += prod;
+      }
+    }
+
+    let negSum = 0.0;
+    for (const term of eq.neg_terms) {
+      if (term.r_only !== null) {
+        negSum += rVals[term.r_only];
+      } else {
+        let prod = 1.0;
+        for (const [fId] of term.funcs) {
+          prod *= fVals[fId];
+        }
+        for (const rId of term.r_mult) {
+          prod *= rVals[rId];
+        }
+        negSum += prod;
+      }
+    }
+
+    dk[idx] = posSum - negSum;
+  }
+
+  return dk;
+}
+
+function buildT0Explanations(k0, funcMap, pertList) {
+  const r0 = {};
+  for (let j = 0; j < 4; j++) {
+    r0[j + 1] = evalPerturbation(pertList[j], 0.0);
+  }
+  const f0 = {};
+  const fLinesAll = {};
+
+  for (const [fIdStr, c] of Object.entries(funcMap)) {
+    const fId = Number(fIdStr);
+    const kId = c.k_arg;
+    const u = k0[kId - 1];
+    const val = evalCubic(c, u);
+    f0[fId] = val;
+    fLinesAll[fId] =
+      `f<sub>${fId}</sub>(K<sub>${kId}</sub>) = f<sub>${fId}</sub>(${u.toFixed(5)}) = ` +
+      `${c.a.toFixed(5)}·(${u.toFixed(5)})³ + (${c.b.toFixed(5)})·(${u.toFixed(5)})² + ` +
+      `${c.c.toFixed(5)}·(${u.toFixed(5)}) + ${c.d.toFixed(5)} = ${val.toFixed(5)}`;
+  }
+
+  const cards = [];
+  for (const eq of EQUATION_STRUCTURES) {
+    const eqIdx = eq.eq_idx;
+    const indName = INDICATORS[eqIdx - 1].name;
+
+    const usedFIds = [];
+    const usedRIds = [];
+    for (const term of [...eq.pos_terms, ...eq.neg_terms]) {
+      for (const [fId] of term.funcs) {
+        if (!usedFIds.includes(fId)) usedFIds.push(fId);
+      }
+      for (const rId of term.r_mult) {
+        if (!usedRIds.includes(rId)) usedRIds.push(rId);
+      }
+      if (term.r_only !== null && !usedRIds.includes(term.r_only)) {
+        usedRIds.push(term.r_only);
+      }
+    }
+
+    const funcSubstitutions = usedFIds.map((fid) => fLinesAll[fid]);
+
+    const pertSubstitutions = [];
+    for (const rid of [...usedRIds].sort((a, b) => a - b)) {
+      const p = pertList[rid - 1];
+      pertSubstitutions.push(
+        `R<sub>${rid}</sub>(0) = (${p.m.toFixed(2)} + ${p.b.toFixed(2)}·0 + ${p.g.toFixed(2)}·sin(${p.w.toFixed(2)}·0 + ${p.phi.toFixed(2)})) / 100 = ${r0[rid].toFixed(5)}`
+      );
+    }
+    if (pertSubstitutions.length === 0) {
+      pertSubstitutions.push("Внешние возмущения R₁–R₄ в данном уравнении не участвуют.");
+    }
+
+    function renderTerm(term) {
+      if (term.r_only !== null) {
+        const val = r0[term.r_only];
+        return [`(${val.toFixed(5)})`, val];
+      }
+      const parts = [];
+      let prod = 1.0;
+      for (const [fId] of term.funcs) {
+        const v = f0[fId];
+        parts.push(`(${v.toFixed(5)})`);
+        prod *= v;
+      }
+      for (const rId of term.r_mult) {
+        const v = r0[rId];
+        parts.push(`(${v.toFixed(5)})`);
+        prod *= v;
+      }
+      return [parts.join(" × "), prod];
+    }
+
+    const posStrs = [];
+    let posTotal = 0.0;
+    for (const term of eq.pos_terms) {
+      const [s, v] = renderTerm(term);
+      posStrs.push(s);
+      posTotal += v;
+    }
+
+    const negStrs = [];
+    let negTotal = 0.0;
+    for (const term of eq.neg_terms) {
+      const [s, v] = renderTerm(term);
+      negStrs.push(s);
+      negTotal += v;
+    }
+
+    const deriv = posTotal - negTotal;
+    const exprParts = [];
+    if (posStrs.length > 0) {
+      exprParts.push(posStrs.join(" + "));
+    }
+    if (negStrs.length > 0) {
+      if (negStrs.length === 1) {
+        exprParts.push(`- ${negStrs[0]}`);
+      } else {
+        exprParts.push(`- [${negStrs.join(" + ")}]`);
+      }
+    }
+
+    const fullExpr = `dK<sub>${eqIdx}</sub>/dt = ` + (exprParts.length > 0 ? exprParts.join(" ") : "0");
+    const finalLine = `dK<sub>${eqIdx}</sub>/dt = ${deriv.toFixed(5)}`;
+
+    cards.push({
+      eq_idx: eqIdx,
+      k_id: `K${eqIdx}`,
+      name: indName,
+      derivative_t0: roundN(deriv, 5),
+      step1_formula: eq.formula_str,
+      step2_functions: funcSubstitutions,
+      step3_perturbations: pertSubstitutions,
+      step4_expression: fullExpr,
+      step4_result: finalLine
+    });
+  }
+
+  return cards;
+}
+
+function clamp01(v) {
+  return Math.max(0.0, Math.min(1.0, v));
+}
+
+function solveModel(payload) {
+  const k0 = payload.indicators.map((item) => Number(item.value));
+  const pertList = payload.perturbations;
+  const funcMap = {};
+  for (const fn of payload.functions) {
+    funcMap[Number(fn.index)] = fn;
+  }
+  const steps = Math.max(20, Math.min(500, parseInt(payload.steps ?? 100, 10)));
+  const clamp = payload.clamp !== undefined ? Boolean(payload.clamp) : true;
+  const threshold = Number(payload.threshold ?? 0.70);
+
+  const tGrid = Array.from({ length: steps + 1 }, (_, i) => i / steps);
+  const dt = 1.0 / steps;
+
+  const trajectory = Array.from({ length: steps + 1 }, () => new Array(15).fill(0.0));
+  trajectory[0] = clamp ? k0.map(clamp01) : k0.slice();
+
+  for (let i = 0; i < steps; i++) {
+    const t = tGrid[i];
+    const y = trajectory[i];
+
+    const k1 = evaluateRhs(t, y, funcMap, pertList);
+    const y2 = y.map((yv, idx) => yv + 0.5 * dt * k1[idx]);
+    const k2 = evaluateRhs(t + 0.5 * dt, y2, funcMap, pertList);
+    const y3 = y.map((yv, idx) => yv + 0.5 * dt * k2[idx]);
+    const k3 = evaluateRhs(t + 0.5 * dt, y3, funcMap, pertList);
+    const y4 = y.map((yv, idx) => yv + dt * k3[idx]);
+    const k4 = evaluateRhs(t + dt, y4, funcMap, pertList);
+
+    let yNext = y.map((yv, idx) => yv + (dt / 6.0) * (k1[idx] + 2.0 * k2[idx] + 2.0 * k3[idx] + k4[idx]));
+    if (clamp) {
+      yNext = yNext.map(clamp01);
+    }
+    trajectory[i + 1] = yNext;
+  }
+
+  const radarTimes = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+  const radars = radarTimes.map((rt) => {
+    const idx = Math.round(rt * steps);
+    const vals = trajectory[idx].map((v) => roundN(v, 4));
+    const meanVal = trajectory[idx].reduce((acc, v) => acc + v, 0) / 15;
+    const pVal = roundN(meanVal, 3);
+    return {
+      t: roundN(rt, 3),
+      t_label: `t = ${rt.toFixed(3)}`,
+      values: vals,
+      initial: trajectory[0].map((v) => roundN(v, 4)),
+      p_value: pVal,
+      threshold: threshold,
+      compliant: pVal <= threshold
+    };
+  });
+
+  const series = [];
+  for (let j = 0; j < 15; j++) {
+    series.push({
+      id: `K${j + 1}`,
+      name: INDICATORS[j].name,
+      values: trajectory.map((row) => roundN(row[j], 5))
+    });
+  }
+
+  const pFinal = roundN(trajectory[steps].reduce((acc, v) => acc + v, 0) / 15, 3);
+  const pInitial = roundN(trajectory[0].reduce((acc, v) => acc + v, 0) / 15, 3);
+  const explanations = buildT0Explanations(trajectory[0], funcMap, pertList);
+
+  return {
+    t: tGrid.map((tv) => roundN(tv, 4)),
+    series: series,
+    radars: radars,
+    p_initial: pInitial,
+    p_final: pFinal,
+    threshold: threshold,
+    explanations: explanations
+  };
+}
+
+// ==================== ГЕНЕРАТОР НЕЛИНЕЙНЫХ ПАРАМЕТРОВ (randomizer.py) ====================
+
+const MIN_CURVATURE = 0.012;
+const MIN_AMPLITUDE = 0.08;
+const MIN_CHANGE = 0.10;
+
+function trajectoryValues(result) {
+  return result.series.map((s) => s.values.slice());
+}
+
+function nonlinearTrajectories(result) {
+  const values = trajectoryValues(result);
+  for (const row of values) {
+    for (const v of row) {
+      if (!Number.isFinite(v)) return false;
+    }
+  }
+  const nSteps = values[0].length;
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    let minV = Infinity;
+    let maxV = -Infinity;
+    let maxDev = 0;
+    const v0 = row[0];
+    const vEnd = row[nSteps - 1];
+    for (let s = 0; s < nSteps; s++) {
+      const v = row[s];
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+      const straightV = v0 + ((vEnd - v0) * s) / (nSteps - 1);
+      const dev = Math.abs(v - straightV);
+      if (dev > maxDev) maxDev = dev;
+    }
+    if (maxV - minV < MIN_AMPLITUDE || maxDev < MIN_CURVATURE) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function withinLimits(result) {
+  const values = trajectoryValues(result);
+  for (let i = 0; i < values.length; i++) {
+    for (const v of values[i]) {
+      if (!Number.isFinite(v) || v < 0 || v > INDICATOR_LIMITS[i]) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Решение линейной системы методом наименьших квадратов через нормальные уравнения + регуляризацию Тихонова / SVD-аналог (Гаусс с выбором главного элемента)
+function solveLinearLeastSquares(A, b) {
+  const m = A.length;
+  const n = A[0].length;
+  // A^T * A (n x n) и A^T * b (n)
+  const ATA = Array.from({ length: n }, () => new Array(n).fill(0));
+  const ATb = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      let sum = 0;
+      for (let k = 0; k < m; k++) sum += A[k][i] * A[k][j];
+      ATA[i][j] = sum;
+    }
+    ATA[i][i] += 1e-12;
+    let sumB = 0;
+    for (let k = 0; k < m; k++) sumB += A[k][i] * b[k];
+    ATb[i] = sumB;
+  }
+
+  // Метод Гаусса с частичным выбором главного элемента
+  const aug = ATA.map((row, idx) => [...row, ATb[idx]]);
+  for (let col = 0; col < n; col++) {
+    let maxRow = col;
+    for (let row = col + 1; row < n; row++) {
+      if (Math.abs(aug[row][col]) > Math.abs(aug[maxRow][col])) {
+        maxRow = row;
+      }
+    }
+    [aug[col], aug[maxRow]] = [aug[maxRow], aug[col]];
+    const pivot = aug[col][col];
+    if (Math.abs(pivot) < 1e-14) continue;
+    for (let row = col + 1; row < n; row++) {
+      const factor = aug[row][col] / pivot;
+      for (let k = col; k <= n; k++) {
+        aug[row][k] -= factor * aug[col][k];
+      }
+    }
+  }
+
+  const x = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    if (Math.abs(aug[i][i]) < 1e-14) {
+      x[i] = 0;
+      continue;
+    }
+    let sum = aug[i][n];
+    for (let j = i + 1; j < n; j++) {
+      sum -= aug[i][j] * x[j];
+    }
+    x[i] = sum / aug[i][i];
+  }
+  return x;
+}
+
+function randUniform(low, high) {
+  return low + Math.random() * (high - low);
+}
+
+function randInt(low, high) {
+  return Math.floor(Math.random() * (high - low + 1)) + low;
+}
+
+function randSample(arr, k) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, k);
+}
+
+function randChoice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function randomizeFunctionsSolver(payload, previousResult = null) {
+  const previous = previousResult !== null ? previousResult : solveModel(payload);
+  const prevVals = trajectoryValues(previous);
+  const old = prevVals.map((row) => row[row.length - 1]);
+  const initial = payload.indicators.map((ind) => ind.value);
+
+  for (let i = 0; i < 15; i++) {
+    if (initial[i] > INDICATOR_LIMITS[i] - LIMIT_MARGIN) {
+      return null;
+    }
+  }
+
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const affected = new Set(randSample([2, 8, 12], randInt(1, 3)));
+    const requiredChange = Array.from({ length: 15 }, (_, i) => (affected.has(i) ? 0.06 : MIN_CHANGE));
+    const candidate = deepClone(payload);
+    candidate.clamp = false;
+    const functions = candidate.functions;
+
+    for (const fn of functions) {
+      const u = initial[fn.k_arg - 1];
+      fn.a = randUniform(0.1, 0.35);
+      fn.b = randUniform(0.05, 0.2);
+      fn.c = randUniform(0.3, 0.9);
+      fn.d = randUniform(0.8, 1.1) - fn.a * u * u * u - fn.b * u * u - fn.c * u;
+    }
+
+    const controls = [];
+    for (const equation of EQUATION_STRUCTURES) {
+      const term = [...equation.pos_terms, ...equation.neg_terms].find((t) => t.funcs.length > 0);
+      const targetIdx = term.funcs[0][0];
+      controls.push(functions.find((f) => f.index === targetIdx));
+    }
+
+    const targets = [];
+    for (let i = 0; i < 15; i++) {
+      const lower = affected.has(i) ? INDICATOR_LIMITS[i] + 0.04 : 0.12;
+      const upper = affected.has(i) ? 0.96 : INDICATOR_LIMITS[i] - 0.065;
+      const choices = [];
+      for (let step = 0; step < 90; step++) {
+        const x = lower + ((upper - lower) * step) / 89;
+        if (Math.abs(x - old[i]) >= requiredChange[i] + 0.02 && Math.abs(x - initial[i]) >= 0.1) {
+          choices.push(x);
+        }
+      }
+      if (choices.length === 0) break;
+      targets.push(randChoice(choices));
+    }
+    if (targets.length !== 15) continue;
+
+    try {
+      const functionMap = {};
+      for (const f of functions) functionMap[f.index] = f;
+
+      for (let i = 0; i < controls.length; i++) {
+        const fn = controls[i];
+        const before = evaluateRhs(0, initial, functionMap, candidate.perturbations)[i];
+        fn.d += 1;
+        const sensitivity = evaluateRhs(0, initial, functionMap, candidate.perturbations)[i] - before;
+        if (!Number.isFinite(sensitivity) || Math.abs(sensitivity) < 1e-10) {
+          throw new Error("Недостаточная чувствительность функции");
+        }
+        fn.d += (targets[i] - initial[i] - before) / sensitivity - 1;
+      }
+
+      for (let iter = 0; iter < 7; iter++) {
+        const result = solveModel(candidate);
+        const endpoints = trajectoryValues(result).map((row) => row[row.length - 1]);
+        if (!endpoints.every((v) => Number.isFinite(v))) break;
+
+        const error = targets.map((tVal, idx) => tVal - endpoints[idx]);
+        const maxErr = Math.max(...error.map((e) => Math.abs(e)));
+        if (maxErr < 0.008) break;
+
+        const jacobian = Array.from({ length: 15 }, () => new Array(15).fill(0));
+        for (let j = 0; j < controls.length; j++) {
+          const fn = controls[j];
+          fn.d += 0.001;
+          const perturbed = solveModel(candidate);
+          fn.d -= 0.001;
+          const pertEnd = trajectoryValues(perturbed).map((row) => row[row.length - 1]);
+          for (let i = 0; i < 15; i++) {
+            jacobian[i][j] = (pertEnd[i] - endpoints[i]) / 0.001;
+          }
+        }
+
+        const correction = solveLinearLeastSquares(jacobian, error);
+        for (let j = 0; j < controls.length; j++) {
+          const delta = Math.max(-2, Math.min(2, correction[j]));
+          controls[j].d += delta;
+        }
+      }
+
+      for (const fn of functions) {
+        for (const key of ["a", "b", "c", "d"]) {
+          fn[key] = roundN(fn[key], 6);
+        }
+      }
+
+      candidate.clamp = payload.clamp !== undefined ? payload.clamp : true;
+      const result = solveModel(candidate);
+      const values = trajectoryValues(result);
+
+      let minAll = Infinity;
+      let maxAll = -Infinity;
+      for (const row of values) {
+        for (const v of row) {
+          if (v < minAll) minAll = v;
+          if (v > maxAll) maxAll = v;
+        }
+      }
+      if (!(minAll > 0.01 && maxAll < 0.99)) continue;
+
+      let earlyOk = true;
+      for (let tIdx = 0; tIdx < result.t.length; tIdx++) {
+        if (result.t[tIdx] <= 0.2) {
+          for (let i = 0; i < 15; i++) {
+            if (values[i][tIdx] > INDICATOR_LIMITS[i] - LIMIT_MARGIN) {
+              earlyOk = false;
+              break;
+            }
+          }
+        }
+        if (!earlyOk) break;
+      }
+      if (!earlyOk) continue;
+
+      let unaffectedOk = true;
+      for (let i = 0; i < 15; i++) {
+        if (!affected.has(i)) {
+          for (const v of values[i]) {
+            if (v > INDICATOR_LIMITS[i] - LIMIT_MARGIN) {
+              unaffectedOk = false;
+              break;
+            }
+          }
+        }
+        if (!unaffectedOk) break;
+      }
+      if (!unaffectedOk) continue;
+
+      let affectedOk = true;
+      for (const i of affected) {
+        const lastV = values[i][values[i].length - 1];
+        if (!(lastV > INDICATOR_LIMITS[i] + 0.015)) {
+          affectedOk = false;
+          break;
+        }
+      }
+      if (!affectedOk) continue;
+
+      let changeOk = true;
+      for (let i = 0; i < 15; i++) {
+        const lastV = values[i][values[i].length - 1];
+        if (Math.abs(lastV - old[i]) < requiredChange[i]) {
+          changeOk = false;
+          break;
+        }
+      }
+      if (!changeOk) continue;
+
+      if (nonlinearTrajectories(result)) {
+        return [candidate.functions, result];
+      }
+    } catch (e) {
+      continue;
+    }
+  }
+  return null;
+}
+
+// ==================== КЛИЕНТСКАЯ ЛОГИКА И ОТРИСОВКА (app.js) ====================
+
+let state = {
+  payload: null,
+  signMatrix: null,
+  result: null,
+};
+
+let recalcTimer = null;
+
+const PALETTE = [
+  "#2563eb", "#dc2626", "#16a34a", "#d97706",
+  "#7c3aed", "#0891b2", "#db2777", "#4b5563"
+];
+
+document.addEventListener("DOMContentLoaded", async () => {
+  setupTabs();
+  setupButtons();
+  await initModel();
+});
+
+function scheduleRecalculate() {
+  revision++;
+  if (recalcTimer) clearTimeout(recalcTimer);
+  recalcTimer = setTimeout(() => {
+    recalculate();
+  }, 220);
+}
+
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add("active");
+
+      if (btn.dataset.tab === "tab-results" && state.result) {
+        renderResults(state.result);
+      }
+    });
+  });
+}
+
+function setupButtons() {
+  document.getElementById("btn-reset").addEventListener("click", () => initModel());
+  document.getElementById("btn-random").addEventListener("click", () => randomizeInputs());
+  document.getElementById("btn-export-csv").addEventListener("click", () => exportCsv());
+
+  document.getElementById("auto-scale").onchange = () => {
+    if (state.result) renderResults(state.result);
+  };
+  document.getElementById("btn-random-functions").onclick = () => randomizeFunctions();
+  const toggleBtn = document.getElementById("btn-toggle-funcs");
+  toggleBtn.addEventListener("click", () => {
+    const wrap = document.getElementById("functions-wrapper");
+    const hidden = wrap.style.display === "none";
+    wrap.style.display = hidden ? "block" : "none";
+    toggleBtn.textContent = hidden ? "Свернуть" : "Развернуть";
+  });
+}
+
+const hiddenSeries = new Set();
+let revision = 0;
+
+async function initModel() {
+  clearTimeout(recalcTimer);
+  const request = ++revision;
+  const payload = getNonlinearPayload();
+  const signMatrix = buildSignMatrix();
+  const result = solveModel(payload);
+  if (request !== revision) return;
+  hiddenSeries.clear();
+  document.getElementById("scenario-note").textContent = "Случайные значения пересчитывают все графики и диаграммы. Красные пределы постоянны.";
+  setCalculationError("");
+  state.payload = payload;
+  state.signMatrix = signMatrix;
+  state.result = result;
+
+  renderInputs();
+  renderSignMatrix(state.signMatrix);
+  renderResults(state.result);
+  renderEquations(state.result.explanations);
+}
+
+function setCalculationError(message) {
+  const element = document.getElementById("calculation-error");
+  element.textContent = message;
+  element.hidden = !message;
+  document.getElementById("btn-export-csv").disabled = !!message;
+}
+
+async function recalculate() {
+  if (!state.payload) return;
+  clearTimeout(recalcTimer);
+  const request = ++revision;
+  try {
+    const result = solveModel(state.payload);
+    if (request !== revision) return;
+    if (!nonlinearTrajectories(result)) {
+      throw new Error("При этих параметрах некоторые кривые становятся почти прямыми или постоянными. Измените коэффициенты либо нажмите «Случайные значения». На графиках сохранён предыдущий расчёт.");
+    }
+    state.result = result;
+    setCalculationError("");
+    renderResults(state.result);
+    renderEquations(state.result.explanations);
+  } catch (error) {
+    if (request === revision) setCalculationError(error.message);
+  }
+}
+
+async function randomizeFunctions(inputs = false) {
+  if (!state.payload) return;
+  clearTimeout(recalcTimer);
+  const request = ++revision;
+  const buttons = [document.getElementById("btn-random-functions"), document.getElementById("btn-random")];
+  const status = document.getElementById(inputs ? "scenario-note" : "functions-status");
+  buttons.forEach(button => button.disabled = true);
+  status.textContent = "Подбираем значения с нелинейной динамикой для всех K…";
+
+  // Небольшая пауза в 15 мс позволяет браузеру отрисовать статус до синхронных вычислений
+  await new Promise((resolve) => setTimeout(resolve, 15));
+
+  try {
+    if (inputs) {
+      const previous = solveModel(state.payload);
+      let found = false;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const candidate = deepClone(state.payload);
+        candidate.indicators.forEach((indicator, index) => {
+          const upper = Math.min(75, Math.floor((INDICATOR_LIMITS[index] - 0.08) * 100));
+          const choices = [];
+          for (let i = 20; i <= upper; i++) {
+            if (Math.abs(i / 100 - indicator.value) >= 0.12) {
+              choices.push(i / 100);
+            }
+          }
+          if (choices.length > 0) {
+            indicator.value = randChoice(choices);
+          }
+        });
+        candidate.perturbations = getNonlinearPayload().perturbations;
+        for (const perturbation of candidate.perturbations) {
+          for (const key of ["m", "b", "g"]) {
+            perturbation[key] = roundN(perturbation[key] * randUniform(0.9, 1.1), 3);
+          }
+        }
+        const generated = randomizeFunctionsSolver(candidate, previous);
+        if (generated !== null) {
+          candidate.functions = generated[0];
+          if (request !== revision) return;
+          state.payload = candidate;
+          state.result = generated[1];
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        throw new Error("Не удалось подобрать нелинейную динамику для всех K. Прежний расчёт сохранён. Нажмите ещё раз.");
+      }
+    } else {
+      const generated = randomizeFunctionsSolver(state.payload);
+      if (request !== revision) return;
+      if (generated === null) {
+        throw new Error("Не удалось подобрать нелинейную динамику для всех K при текущих исходных данных. Прежний расчёт сохранён.");
+      }
+      state.payload.functions = generated[0];
+      state.result = generated[1];
+    }
+
+    setCalculationError("");
+    renderInputs();
+    renderResults(state.result);
+    renderEquations(state.result.explanations);
+    status.textContent = inputs
+      ? "Исходные K, воздействия R и коэффициенты обновлены. Все графики и диаграммы пересчитаны."
+      : "Коэффициенты обновлены. Все графики и диаграммы пересчитаны.";
+  } catch (error) {
+    if (request === revision) status.textContent = error.message;
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+function randomizeInputs() {
+  return randomizeFunctions(true);
+}
+
+async function exportCsv() {
+  if (!state.payload) return;
+  const result = solveModel(state.payload);
+  const rows = [];
+  const header = ["t"];
+  for (let i = 1; i <= 15; i++) header.push(`K${i}`);
+  header.push("P(t)");
+  rows.push(header.join(";"));
+
+  for (let idx = 0; idx < result.t.length; idx++) {
+    const tVal = result.t[idx];
+    const rowVals = result.series.map((s) => s.values[idx]);
+    const pT = roundN(rowVals.reduce((acc, v) => acc + v, 0) / rowVals.length, 5);
+    rows.push([tVal, ...rowVals, pT].join(";"));
+  }
+
+  const csvText = "\uFEFF" + rows.join("\r\n") + "\r\n";
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "simulation_results.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderInputs() {
+  // 1. Показатели K1..K15
+  const indContainer = document.getElementById("indicators-list");
+  indContainer.innerHTML = "";
+  state.payload.indicators.forEach((ind, idx) => {
+    const row = document.createElement("div");
+    row.className = "indicator-row";
+    row.innerHTML = `
+      <div>
+        <div class="ind-code">K<sub>${idx + 1}</sub></div>
+        <div class="ind-name">${ind.name}</div>
+      </div>
+      <input class="num-input" type="number" step="0.01" min="0" max="1" value="${ind.value}" />
+    `;
+    row.querySelector("input").addEventListener("input", (e) => {
+      let v = parseFloat(e.target.value);
+      if (Number.isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(1, v));
+      ind.value = v;
+      scheduleRecalculate();
+    });
+    row.querySelector("input").addEventListener("change", (e) => {
+      let v = parseFloat(e.target.value);
+      if (Number.isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(1, v));
+      e.target.value = v;
+      ind.value = v;
+      recalculate();
+    });
+    indContainer.appendChild(row);
+  });
+
+  // 2. Внешние возмущения R1..R4
+  const pertContainer = document.getElementById("perturbations-list");
+  pertContainer.innerHTML = "";
+  state.payload.perturbations.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "pert-card";
+    card.innerHTML = `
+      <div class="pert-title">R<sub>${idx + 1}</sub>(t)</div>
+      <div class="pert-desc">${p.name}</div>
+      <div class="pert-formula-preview">R<sub>${idx + 1}</sub>(t) = (m + b·t + g·sin(ω·t + φ)) / 100</div>
+      <div class="pert-inputs-line">
+        <span>R<sub>${idx + 1}</sub>(t) = (</span>
+        <input class="num-input tiny" data-field="m" type="number" step="0.1" value="${p.m}" />
+        <span>+</span>
+        <input class="num-input tiny" data-field="b" type="number" step="0.1" value="${p.b}" />
+        <span>· t +</span>
+        <input class="num-input tiny" data-field="g" type="number" step="0.1" value="${p.g}" />
+        <span>· sin(</span>
+        <input class="num-input tiny" data-field="w" type="number" step="0.1" value="${p.w}" />
+        <span>· t +</span>
+        <input class="num-input tiny" data-field="phi" type="number" step="0.05" value="${p.phi}" />
+        <span>) ) / 100</span>
+      </div>
+    `;
+    card.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const field = e.target.dataset.field;
+        p[field] = parseFloat(e.target.value) || 0;
+        scheduleRecalculate();
+      });
+      inp.addEventListener("change", (e) => {
+        const field = e.target.dataset.field;
+        p[field] = parseFloat(e.target.value) || 0;
+        recalculate();
+      });
+    });
+    pertContainer.appendChild(card);
+  });
+
+  // 3. Коэффициенты функций f1..f55
+  const funcContainer = document.getElementById("functions-list");
+  funcContainer.innerHTML = "";
+  state.payload.functions.forEach((fn) => {
+    const row = document.createElement("div");
+    row.className = "func-row";
+    row.innerHTML = `
+      <span class="func-label">f<sub>${fn.index}</sub>(K<sub>${fn.k_arg}</sub>) =</span>
+      <input class="num-input tiny" data-coeff="a" type="number" step="0.01" value="${fn.a}" />
+      <span>· K<sub>${fn.k_arg}</sub>³ +</span>
+      <input class="num-input tiny" data-coeff="b" type="number" step="0.01" value="${fn.b}" />
+      <span>· K<sub>${fn.k_arg}</sub>² +</span>
+      <input class="num-input tiny" data-coeff="c" type="number" step="0.01" value="${fn.c}" />
+      <span>· K<sub>${fn.k_arg}</sub> +</span>
+      <input class="num-input tiny" data-coeff="d" type="number" step="0.01" value="${fn.d}" />
+    `;
+    row.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const coeff = e.target.dataset.coeff;
+        fn[coeff] = parseFloat(e.target.value) || 0;
+        scheduleRecalculate();
+      });
+      inp.addEventListener("change", (e) => {
+        const coeff = e.target.dataset.coeff;
+        fn[coeff] = parseFloat(e.target.value) || 0;
+        recalculate();
+      });
+    });
+    funcContainer.appendChild(row);
+  });
+}
+
+function renderSignMatrix(sm) {
+  const statusEl = document.getElementById("matrix-status");
+  statusEl.textContent = `${sm.valid ? "Проверка матрицы пройдена" : "Обнаружено противоречие"} · Размер: ${sm.rows} × ${sm.cols}`;
+
+  const table = document.getElementById("sign-matrix-table");
+  let html = "<thead><tr><th>Цель</th>";
+  sm.col_labels.forEach((col) => {
+    html += `<th>${col}</th>`;
+  });
+  html += "</tr></thead><tbody>";
+
+  sm.matrix.forEach((row, rIdx) => {
+    html += `<tr><td class="row-head">${sm.row_labels[rIdx]}</td>`;
+    row.forEach((val) => {
+      const cls = val === 1 ? "cell-pos" : val === -1 ? "cell-neg" : "cell-zero";
+      const txt = val === 1 ? "+1" : val === -1 ? "-1" : "0";
+      html += `<td class="${cls}">${txt}</td>`;
+    });
+    html += "</tr>";
+  });
+  html += "</tbody>";
+  table.innerHTML = html;
+}
+
+function renderResults(result) {
+  drawLineChart("chart-k1-k8", result.t, result.series.slice(0, 8));
+  drawLineChart("chart-k9-k15", result.t, result.series.slice(8, 15));
+  renderRadars(result.radars);
+}
+
+/**
+ * Отрисовывает на Canvas обозначение с настоящим нижним индексом, например "→ K" + индекс "12".
+ */
+function drawIndexedLabel(ctx, prefix, baseChar, indexStr, x, y, fontSize, alignCenter = false) {
+  const mainFont = `bold ${fontSize}px sans-serif`;
+  const subFont = `bold ${Math.max(8, Math.round(fontSize * 0.72))}px sans-serif`;
+
+  ctx.font = mainFont;
+  const wPrefix = ctx.measureText(prefix + baseChar).width;
+  ctx.font = subFont;
+  const wSub = ctx.measureText(indexStr).width;
+  const totalW = wPrefix + wSub;
+
+  const startX = alignCenter ? x - totalW / 2 : x;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+
+  ctx.font = mainFont;
+  ctx.fillText(prefix + baseChar, startX, y);
+
+  ctx.font = subFont;
+  ctx.fillText(indexStr, startX + wPrefix, y + Math.round(fontSize * 0.28));
+}
+
+/**
+ * Раздвигает вертикальные координаты подписей (сверху вниз и снизу вверх)
+ * с минимальным интервалом minGap, чтобы соседние подписи никогда не накладывались.
+ */
+function resolveLabelCollisions(items, minGap, minY, maxY) {
+  if (!items.length) return;
+  items.sort((a, b) => a.targetY - b.targetY);
+
+  items[0].y = Math.max(minY, Math.min(maxY, items[0].targetY));
+  for (let i = 1; i < items.length; i++) {
+    items[i].y = Math.max(items[i].targetY, items[i - 1].y + minGap);
+  }
+
+  // Если нижняя подпись вышла за maxY, сдвигаем группу вверх
+  if (items[items.length - 1].y > maxY) {
+    items[items.length - 1].y = maxY;
+    for (let i = items.length - 2; i >= 0; i--) {
+      items[i].y = Math.min(items[i].y, items[i + 1].y - minGap);
+    }
+    if (items[0].y < minY) {
+      items[0].y = minY;
+      for (let i = 1; i < items.length; i++) {
+        items[i].y = Math.max(items[i].y, items[i - 1].y + minGap);
+      }
+    }
+  }
+}
+
+function drawLineChart(canvasId, tArr, seriesList) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  let low = 0, high = 1;
+  if (document.getElementById("auto-scale").checked) {
+    let min = Infinity, max = -Infinity;
+    for (const s of seriesList) if (!hiddenSeries.has(s.id)) {
+      for (const v of s.values) { min = Math.min(min,v); max = Math.max(max,v); }
+    }
+    const margin = Math.max(0.01, (max-min)*0.08);
+    low = Math.max(0,min-margin);
+    high = Math.min(1,max+margin);
+  }
+  const padL = 74;
+  const padR = 82;
+  const padT = 22;
+  const padB = 42;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  ctx.font = "11px sans-serif";
+  ctx.fillStyle = "#64748b";
+
+  for (let step = 0; step <= 10; step++) {
+    const val = step / 10;
+    const y = padT + plotH - val * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText((low + val*(high-low)).toFixed(3).replace(".", ","), padL - 8, y);
+  }
+
+  for (let step = 0; step <= 10; step++) {
+    const tVal = step / 10;
+    const x = padL + tVal * plotW;
+    ctx.beginPath();
+    ctx.moveTo(x, padT);
+    ctx.lineTo(x, padT + plotH);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(tVal.toFixed(1), x, padT + plotH + 8);
+  }
+
+  ctx.save();
+  ctx.translate(16, padT + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#475569";
+  ctx.fillText("Значение показателя", 0, 0);
+  ctx.restore();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#475569";
+  ctx.fillText("Время t (T = 1.000)", padL + plotW / 2, H - 14);
+
+  const labelItems = [];
+  seriesList.forEach((s, idx) => {
+    if (hiddenSeries.has(s.id)) return;
+    const color = PALETTE[idx % PALETTE.length];
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+
+    s.values.forEach((v, i) => {
+      const clampedV = Math.max(0, Math.min(1, v));
+      const x = padL + (tArr[i] || 0) * plotW;
+      const y = padT + plotH - (clampedV-low)/(high-low) * plotH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const lastVal = Math.max(0, Math.min(1, s.values[s.values.length - 1]));
+    const rawY = padT + plotH - (lastVal-low)/(high-low) * plotH;
+    labelItems.push({
+      id: s.id,
+      color,
+      targetY: rawY,
+      y: rawY,
+    });
+  });
+
+  resolveLabelCollisions(labelItems, 17, padT + 6, padT + plotH - 4);
+
+  labelItems.forEach((item) => {
+    // Если подпись была сдвинута относительно конца кривой, рисуем тонкую выносную линию
+    if (Math.abs(item.y - item.targetY) > 2) {
+      ctx.save();
+      ctx.strokeStyle = item.color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL + plotW + 1, item.targetY);
+      ctx.lineTo(padL + plotW + 6, item.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = item.color;
+    const numPart = item.id.replace("K", "");
+    drawIndexedLabel(ctx, "→ ", "K", numPart, padL + plotW + 7, item.y, 11, false);
+  });
+}
+
+function renderRadars(radars) {
+  const grid = document.getElementById("radars-grid");
+  grid.innerHTML = "";
+  radars.forEach((r, idx) => {
+    const card = document.createElement("div");
+    card.className = "radar-card";
+    const limits = INDICATOR_LIMITS;
+    const complete = limits.every(v => Number.isFinite(v));
+    const exceeded = complete && r.values.some((v,i) => v > limits[i]);
+    const canvasId = `radar-canvas-${idx}`;
+    card.innerHTML = `<div class="radar-time">${r.t_label}</div>
+      <div class="radar-status ${exceeded ? 'warn' : 'ok'}">${complete ? (exceeded ? 'Есть превышения пределов' : 'Все показатели в допустимой зоне') : 'Задайте индивидуальные пределы K₁–K₁₅'}</div>
+      <canvas id="${canvasId}" width="900" height="650"></canvas>
+      <div class="radar-legend"><span style="color:#1d4ed8">● Вычисленные значения</span>　<span style="color:#dc2626">● Предельные значения</span></div>`;
+    grid.appendChild(card);
+    drawRadarChart(canvasId, limits, r.values);
+  });
+}
+
+function drawRadarChart(canvasId, initialVals, currentVals, threshold) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W / 2;
+  const cy = H / 2 + 6;
+  const maxR = 255;
+  const n = currentVals.length;
+
+  const levels = [0.2, 0.4, 0.6, 0.8, 1.0];
+  levels.forEach((lvl, li) => {
+    ctx.strokeStyle = li === levels.length - 1 ? "#94a3b8" : "#cbd5e1";
+    ctx.lineWidth = li === levels.length - 1 ? 1.1 : 0.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxR * lvl, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // Лучи и внешние подписи показателей K1..K15 с увеличенным радиальным отступом
+  ctx.fillStyle = "#334155";
+  for (let i = 0; i < n; i++) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const x2 = cx + maxR * Math.cos(angle);
+    const y2 = cy + maxR * Math.sin(angle);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const lx = cx + (maxR + 20) * Math.cos(angle);
+    const ly = cy + (maxR + 20) * Math.sin(angle);
+    drawIndexedLabel(ctx, "", "K", String(i + 1), lx, ly, 14, true);
+  }
+
+  // Подписи значений по вертикальному радиусу круга (0.25, 0.50, 0.75, 1.00),
+  // размещаем чуть правее оси, чтобы не пересекались с верхней подписью K1
+  ctx.font = "9px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  levels.forEach((lvl) => {
+    const yPos = cy - maxR * lvl;
+    const label = lvl.toFixed(2);
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = "rgba(250, 251, 252, 0.92)";
+    ctx.fillRect(cx + 4, yPos - 5, tw + 4, 10);
+    ctx.fillStyle = "#475569";
+    ctx.fillText(label, cx + 6, yPos);
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+  ctx.clip();
+
+  // Индивидуальные пределы. Контур появляется после заполнения всех значений.
+  if (initialVals.every(v => Number.isFinite(v))) {
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    initialVals.forEach((v,i) => {
+      const angle = -Math.PI/2 + 2*Math.PI*i/n;
+      const x = cx + maxR*v*Math.cos(angle), y = cy + maxR*v*Math.sin(angle);
+      if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.closePath(); ctx.stroke();
+    initialVals.forEach((v,i) => {
+      const angle = -Math.PI/2 + 2*Math.PI*i/n;
+      ctx.beginPath(); ctx.fillStyle = "#dc2626";
+      ctx.arc(cx+maxR*v*Math.cos(angle),cy+maxR*v*Math.sin(angle),4,0,2*Math.PI); ctx.fill();
+    });
+  }
+
+  // Синий полигон (текущие значения t)
+  ctx.fillStyle = "rgba(59, 130, 246, 0.24)";
+  ctx.strokeStyle = "#1d4ed8";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  currentVals.forEach((v, i) => {
+    const clamped = Math.max(0, Math.min(1, v));
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const r = maxR * clamped;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.stroke();
+  currentVals.forEach((v,i) => {
+    const angle = -Math.PI/2 + 2*Math.PI*i/n;
+    ctx.beginPath(); ctx.fillStyle = "#1d4ed8";
+    ctx.arc(cx+maxR*v*Math.cos(angle),cy+maxR*v*Math.sin(angle),4,0,2*Math.PI); ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function renderEquations(explanations) {
+  const list = document.getElementById("equations-list");
+  list.innerHTML = "";
+
+  explanations.forEach((item) => {
+    const card = document.createElement("div");
+    card.className = "eq-card";
+
+    const fLines = item.step2_functions
+      .map((l) => `<div class="eq-step-line">${l}</div>`)
+      .join("");
+    const rLines = item.step3_perturbations
+      .map((l) => `<div class="eq-step-line">${l}</div>`)
+      .join("");
+
+    card.innerHTML = `
+      <div class="eq-card-top">
+        <div>
+          <div class="eq-title">dK<sub>${item.eq_idx}</sub>/dt — K<sub>${item.eq_idx}</sub></div>
+          <div class="eq-subtitle">${item.name}</div>
+        </div>
+        <div class="eq-deriv-box">
+          <div class="eq-deriv-label">Производная при t = 0</div>
+          <div class="eq-deriv-val">${item.derivative_t0.toFixed(5)}</div>
+        </div>
+      </div>
+
+      <div class="eq-step">
+        <div class="eq-step-title">1. Исходное уравнение</div>
+        <div class="eq-step-line">${item.step1_formula}</div>
+      </div>
+
+      <div class="eq-step">
+        <div class="eq-step-title">2. Числовая подстановка в функции</div>
+        ${fLines || '<div class="eq-step-line">Вспомогательные функции f<sub>i</sub> в данном уравнении не используются.</div>'}
+      </div>
+
+      <div class="eq-step">
+        <div class="eq-step-title">3. Влияние внешних возмущений</div>
+        ${rLines}
+      </div>
+
+      <div class="eq-step">
+        <div class="eq-step-title">4. Полная подстановка</div>
+        <div class="eq-step-line">${item.step4_expression}</div>
+        <div class="eq-step-line result">${item.step4_result}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+  </script>
+</body>
+</html>
